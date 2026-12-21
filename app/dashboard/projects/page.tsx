@@ -24,6 +24,15 @@ export default function Projects() {
     const r = await fetch("/api/ai/draft", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${s.session!.access_token}` }, body: JSON.stringify({ question: q.prompt, questionId: q.id }) });
     const j = await r.json(); if (!r.ok) setErr(j.error); setBusy(""); if (open) loadQs(open);
   }
+  async function importQs(e: React.ChangeEvent<HTMLInputElement>) {
+    const f = e.target.files?.[0]; if (!f || !open) return;
+    if (f.size > 1_000_000) { setErr("File too large (max 1 MB)."); return; }
+    const lines = (await f.text()).split(/\r?\n/).map((l) => l.trim().replace(/^"|"$/g, "")).filter((l) => l.length > 3).slice(0, 500);
+    if (!lines.length) { setErr("No questions found. Use .txt or .csv with one question per line."); return; }
+    const { data: u } = await sb.auth.getUser();
+    const { error } = await sb.from("questions").insert(lines.map((prompt) => ({ project_id: open.id, user_id: u.user!.id, prompt })));
+    setErr(error ? error.message : ""); e.target.value = ""; loadQs(open);
+  }
   async function del(p: Proj) { await sb.from("projects").delete().eq("id", p.id); setOpen(null); load(); }
   async function exportCsv() { const rows = [["Question", "Answer"], ...qs.map((q) => [q.prompt, q.answer ?? ""])]; const csv = rows.map((r) => r.map((c) => `"${c.replace(/"/g, '""')}"`).join(",")).join("\n"); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = `${open!.name}.csv`; a.click(); }
   return (
@@ -35,7 +44,7 @@ export default function Projects() {
         <ul className="space-y-2">{projects.filter((p) => p.name.toLowerCase().includes(filter.toLowerCase())).map((p) => <li key={p.id}><button onClick={() => { setOpen(p); loadQs(p); }} className="bg-white rounded-xl p-4 w-full text-left">{p.name} <span className="text-sm text-ink/50">· {p.status}</span></button></li>)}
           {!projects.length && <li className="text-ink/60">No projects yet.</li>}</ul></> :
       <>
-        <div className="flex gap-4 mb-4"><button onClick={() => setOpen(null)} className="underline">← Back</button><h2 className="font-semibold text-xl">{open.name}</h2><button onClick={exportCsv} className="ml-auto underline">Export CSV</button><button onClick={() => del(open)} className="text-red-600 underline">Delete</button></div>
+        <div className="flex gap-4 mb-4"><button onClick={() => setOpen(null)} className="underline">← Back</button><h2 className="font-semibold text-xl">{open.name}</h2><label className="ml-auto underline cursor-pointer">Import questions<input type="file" accept=".txt,.csv,text/plain,text/csv" className="hidden" onChange={importQs} /></label><button onClick={exportCsv} className="underline">Export CSV</button><button onClick={() => del(open)} className="text-red-600 underline">Delete</button></div>
         <form onSubmit={addQ} className="flex gap-3 mb-6"><input required value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder="Paste a question from the RFP" className="border rounded-lg px-4 py-2 flex-1" /><button className="rounded-full bg-teal px-6">Add</button></form>
         <ul className="space-y-4">{qs.map((q) => <li key={q.id} className="bg-white rounded-xl p-5"><p className="font-medium">{q.prompt}</p>
           {q.answer && <p className="mt-3 whitespace-pre-wrap">{q.answer} <span className="text-xs rounded-full bg-teal/30 px-2 py-0.5 ml-2">{q.confidence} confidence</span></p>}
