@@ -13,3 +13,7 @@ create policy own_usage_read on ai_usage for select using (user_id = auth.uid())
 -- plan is changed only by the webhook (service role), never by the client.
 create or replace function handle_new_user() returns trigger language plpgsql security definer as $$ begin insert into profiles(id,email) values (new.id,new.email); return new; end $$;
 create trigger on_auth_user_created after insert on auth.users for each row execute function handle_new_user();
+
+-- Contact form messages: written only by the server (service role); no client access.
+create table if not exists contact_messages (id uuid primary key default gen_random_uuid(), name text not null, email text not null, message text not null, created_at timestamptz default now());
+alter table contact_messages enable row level security;
