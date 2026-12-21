@@ -22,6 +22,7 @@ export default function Page() {
         <input required type="password" minLength={8} placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} className="w-full border rounded-lg px-4 py-3" />
         <button className="w-full rounded-full bg-teal py-3 font-medium">Sign in</button>
         {msg && <p className="text-sm text-red-600">{msg}</p>}
+        <a href="/forgot-password" className="block text-sm underline">Forgot your password?</a>
       </form>
     </div>
   );
