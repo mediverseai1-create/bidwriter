@@ -26,7 +26,7 @@ export default function Home() {
               <Link href="/login" className="rounded-full border border-white/40 hover:bg-white/10 px-8 py-3.5 transition-colors">Sign In</Link>
             </div>
           </div>
-          <div className="relative h-[560px] lg:h-[640px] rounded-[28px] lg:rounded-b-none bg-gradient-to-br from-[#2b5a5c] via-[#1f4446] to-[#142629]">
+          <div className="relative h-[380px] sm:h-[480px] lg:h-[640px] rounded-[28px] lg:rounded-b-none bg-gradient-to-br from-[#2b5a5c] via-[#1f4446] to-[#142629]">
             <div className="absolute -right-6 bottom-10 left-10 rounded-2xl bg-white text-ink p-6 shadow-2xl">
               <span className="rounded-full bg-teal/30 px-4 py-1 text-sm font-semibold">High Confidence</span>
               <p className="mt-4 font-semibold">1.0 &nbsp;Do you encrypt customer data at rest?</p>

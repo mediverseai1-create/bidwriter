@@ -20,7 +20,7 @@ export default function Header() {
         </nav>
         <details className="lg:hidden relative">
           <summary className="list-none cursor-pointer text-2xl">☰</summary>
-          <div className="absolute right-0 top-10 w-64 bg-white shadow-xl rounded-xl p-4 space-y-2">
+          <div className="absolute right-0 top-10 w-64 max-h-[75vh] overflow-y-auto bg-white shadow-xl rounded-xl p-4 space-y-2">
             {Object.values(menus).flat().map((m) => <Link key={m.href} href={m.href} className="block">{m.label}</Link>)}
             <Link href="/pricing" className="block">Pricing</Link>
             <Link href="/login" className="block font-medium">Sign In</Link>
