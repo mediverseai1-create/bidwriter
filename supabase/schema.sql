@@ -1,0 +1,15 @@
+create table if not exists profiles (id uuid primary key references auth.users on delete cascade, email text, plan text not null default 'free', created_at timestamptz default now());
+create table if not exists projects (id uuid primary key default gen_random_uuid(), user_id uuid not null references auth.users on delete cascade, name text not null, status text not null default 'draft', due_date date, created_at timestamptz default now());
+create table if not exists questions (id uuid primary key default gen_random_uuid(), project_id uuid not null references projects on delete cascade, user_id uuid not null references auth.users on delete cascade, prompt text not null, answer text, confidence text, created_at timestamptz default now());
+create table if not exists library_items (id uuid primary key default gen_random_uuid(), user_id uuid not null references auth.users on delete cascade, question text not null, answer text not null, tags text[] default '{}', created_at timestamptz default now());
+create table if not exists ai_usage (id bigint generated always as identity primary key, user_id uuid not null references auth.users on delete cascade, created_at timestamptz default now());
+create index on projects(user_id); create index on questions(project_id); create index on library_items(user_id); create index on ai_usage(user_id, created_at);
+alter table profiles enable row level security; alter table projects enable row level security; alter table questions enable row level security; alter table library_items enable row level security; alter table ai_usage enable row level security;
+create policy own_profile_read on profiles for select using (id = auth.uid());
+create policy own_projects on projects for all using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy own_questions on questions for all using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy own_library on library_items for all using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy own_usage_read on ai_usage for select using (user_id = auth.uid());
+-- plan is changed only by the webhook (service role), never by the client.
+create or replace function handle_new_user() returns trigger language plpgsql security definer as $$ begin insert into profiles(id,email) values (new.id,new.email); return new; end $$;
+create trigger on_auth_user_created after insert on auth.users for each row execute function handle_new_user();

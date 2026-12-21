@@ -1,0 +1,13 @@
+@import "tailwindcss";
+@theme {
+  --color-ink: #1a2f33;
+  --color-ink-2: #1f3a3e;
+  --color-teal: #00cfc1;
+  --color-teal-d: #00b5a8;
+  --color-cream: #f7f5f0;
+  --color-paper: #f7f5f0;
+  --font-serif: "DM Serif Display", Georgia, serif;
+  --font-sans: "Figtree", system-ui, sans-serif;
+}
+body { font-family: var(--font-sans); color: #1a2f33; background:#fff; }
+.display { font-family: var(--font-serif-next), Georgia, serif; font-weight:400; letter-spacing: -0.01em; }
