@@ -18,3 +18,14 @@ create trigger on_auth_user_created after insert on auth.users for each row exec
 -- Contact form messages: written only by the server (service role); no client access.
 create table if not exists contact_messages (id uuid primary key default gen_random_uuid(), name text not null, email text not null, message text not null, created_at timestamptz default now());
 alter table contact_messages enable row level security;
+
+-- Table access. Row Level Security still limits users to their own rows.
+grant usage on schema public to anon, authenticated, service_role;
+grant all on public.profiles, public.projects, public.questions, public.library_items, public.ai_usage, public.contact_messages to service_role;
+grant usage, select on all sequences in schema public to service_role;
+grant select on public.profiles, public.ai_usage to authenticated;
+grant select, insert, update, delete on public.projects, public.questions, public.library_items to authenticated;
+-- A question may only be attached to the user's own project.
+drop policy if exists own_questions on public.questions;
+create policy own_questions on public.questions for all using (user_id = auth.uid())
+  with check (user_id = auth.uid() and exists (select 1 from public.projects p where p.id = project_id and p.user_id = auth.uid()));
