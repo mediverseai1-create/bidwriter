@@ -11,8 +11,9 @@ create policy own_questions on questions for all using (user_id = auth.uid()) wi
 create policy own_library on library_items for all using (user_id = auth.uid()) with check (user_id = auth.uid());
 create policy own_usage_read on ai_usage for select using (user_id = auth.uid());
 -- plan is changed only by the webhook (service role), never by the client.
-create or replace function handle_new_user() returns trigger language plpgsql security definer as $$ begin insert into profiles(id,email) values (new.id,new.email); return new; end $$;
-create trigger on_auth_user_created after insert on auth.users for each row execute function handle_new_user();
+create or replace function public.handle_new_user() returns trigger language plpgsql security definer set search_path = public as $$ begin insert into public.profiles(id,email) values (new.id,new.email) on conflict (id) do nothing; return new; end $$;
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created after insert on auth.users for each row execute function public.handle_new_user();
 
 -- Contact form messages: written only by the server (service role); no client access.
 create table if not exists contact_messages (id uuid primary key default gen_random_uuid(), name text not null, email text not null, message text not null, created_at timestamptz default now());
