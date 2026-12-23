@@ -10,8 +10,9 @@ export default function Page() {
     e.preventDefault();
     const sb = supabaseBrowser();
     if (!sb) return setMsg("Supabase is not configured. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY.");
-    const { error } = await sb.auth.signUp({ email, password });
+    const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: `${window.location.origin}/dashboard` } });
     if (error) return setMsg(error.message);
+    if (!data.session) return setMsg("Check your email and click the confirmation link, then sign in.");
     window.location.href = "/dashboard";
   }
   return (

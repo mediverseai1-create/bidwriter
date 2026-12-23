@@ -13,11 +13,11 @@ export async function POST(req: Request) {
     const since = new Date(); since.setDate(1); since.setHours(0, 0, 0, 0);
     const { count } = await db.from("ai_usage").select("id", { count: "exact", head: true }).eq("user_id", user.id).gte("created_at", since.toISOString());
     if ((count ?? 0) >= (limits[prof?.plan ?? "free"] ?? 25)) return Response.json({ error: "Monthly AI draft limit reached. Upgrade your plan." }, { status: 402 });
-    const { data: lib } = await db.from("library_items").select("question,answer").eq("user_id", user.id).textSearch("question", question.split(/\s+/).slice(0, 8).join(" | "), { type: "websearch" }).limit(5);
+    const { data: lib } = await db.from("library_items").select("question,answer").eq("user_id", user.id).textSearch("question", question.split(/\s+/).slice(0, 8).join(" or "), { type: "websearch" }).limit(5);
     const context = (lib ?? []).map((l) => `Q: ${l.question}\nA: ${l.answer}`).join("\n\n") || "(no library matches)";
     const prompt = `You draft RFP answers. Use only facts from the library below; if they are insufficient, say what information is missing instead of inventing facts.\n\nLibrary:\n${context}\n\nQuestion: ${question}\n\nReturn JSON: {"answer": string, "confidence": "high"|"medium"|"low", "reason": string}`;
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${key}`, {
-      method: "POST", headers: { "Content-Type": "application/json" },
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${process.env.GEMINI_MODEL || "gemini-flash-latest"}:generateContent`, {
+      method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key },
       body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json" } }),
     });
     if (!r.ok) return Response.json({ error: "AI provider error" }, { status: 502 });
