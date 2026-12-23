@@ -16,10 +16,12 @@ export async function POST(req: Request) {
     const { data: lib } = await db.from("library_items").select("question,answer").eq("user_id", user.id).textSearch("question", question.split(/\s+/).slice(0, 8).join(" or "), { type: "websearch" }).limit(5);
     const context = (lib ?? []).map((l) => `Q: ${l.question}\nA: ${l.answer}`).join("\n\n") || "(no library matches)";
     const prompt = `You draft RFP answers. Use only facts from the library below; if they are insufficient, say what information is missing instead of inventing facts.\n\nLibrary:\n${context}\n\nQuestion: ${question}\n\nReturn JSON: {"answer": string, "confidence": "high"|"medium"|"low", "reason": string}`;
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${process.env.GEMINI_MODEL || "gemini-flash-latest"}:generateContent`, {
+    const ask = (model: string) => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
       method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key },
       body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json" } }),
     });
+    let r = await ask(process.env.GEMINI_MODEL || "gemini-flash-latest");
+    if (r.status === 503 || r.status === 429) r = await ask("gemini-flash-lite-latest");
     if (!r.ok) return Response.json({ error: "AI provider error" }, { status: 502 });
     const j = await r.json();
     const out = JSON.parse(j.candidates?.[0]?.content?.parts?.[0]?.text ?? "{}");
