@@ -21,5 +21,7 @@ Next.js 16 (webpack build) + Tailwind 4 + Supabase + Gemini. Hosted on Hostinger
 - [x] Gemini drafting with plan limits (server-side), Stripe webhook
 - [ ] Full homepage section parity with the reference, tablet/mobile polish
 - [x] Password recovery, CSV library import, 14-day usage chart
-- [ ] Notifications, file uploads for RFP documents
-- [ ] Tested against a live Supabase project; GitHub push; Hostinger deploy
+- [x] RFP upload (PDF/TXT) with AI question extraction
+- [ ] Notifications
+- [x] Core flows tested against live Supabase and Gemini; pushed to GitHub
+- [ ] Email links, Stripe webhook and Hostinger deploy
