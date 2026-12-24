@@ -18,10 +18,12 @@ export async function POST(req: Request) {
     const prompt = `You draft RFP answers. Use only facts from the library below; if they are insufficient, say what information is missing instead of inventing facts.\n\nLibrary:\n${context}\n\nQuestion: ${question}\n\nReturn JSON: {"answer": string, "confidence": "high"|"medium"|"low", "reason": string}`;
     const ask = (model: string) => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
       method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+      signal: AbortSignal.timeout(15_000),
       body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json" } }),
     });
-    let r = await ask(process.env.GEMINI_MODEL || "gemini-flash-latest");
-    if (r.status === 503 || r.status === 429) r = await ask("gemini-flash-lite-latest");
+    let r = await ask(process.env.GEMINI_MODEL || "gemini-flash-latest").catch(() => null);
+    if (!r || r.status === 503 || r.status === 429) r = await ask("gemini-flash-lite-latest").catch(() => null);
+    if (!r) return Response.json({ error: "The AI service is taking too long. Please try again." }, { status: 504 });
     if (!r.ok) return Response.json({ error: "AI provider error" }, { status: 502 });
     const j = await r.json();
     const out = JSON.parse(j.candidates?.[0]?.content?.parts?.[0]?.text ?? "{}");
@@ -29,6 +31,7 @@ export async function POST(req: Request) {
     if (questionId) await db.from("questions").update({ answer: out.answer, confidence: out.confidence }).eq("id", questionId).eq("user_id", user.id);
     return Response.json(out);
   } catch (e) {
+    console.error("ai draft failed", e instanceof Error ? e.message : e);
     return Response.json({ error: "Draft failed" }, { status: 500 });
   }
 }
