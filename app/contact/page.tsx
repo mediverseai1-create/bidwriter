@@ -14,7 +14,7 @@ export default function Contact() {
   return (
     <section className="mx-auto max-w-[640px] px-6 py-24">
       <h1 className="display text-5xl sm:text-6xl">Contact us</h1>
-      <p className="mt-4 text-lg text-ink/75">Questions about plans, security or getting started? Send us a note and we will reply by email.</p>
+      <p className="mt-4 text-lg text-ink/75">Talk to us about plans, security and rollout. We reply by email.</p>
       {state === "done" ? <p className="mt-10 rounded-xl bg-teal/20 p-6 text-lg">Thanks, your message has been sent.</p> : (
         <form onSubmit={submit} className="mt-10 space-y-4">
           <input name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />

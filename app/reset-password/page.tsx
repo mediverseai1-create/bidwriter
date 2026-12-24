@@ -6,7 +6,7 @@ export default function Reset() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     const sb = supabaseBrowser();
-    if (!sb) return setMsg("Supabase is not configured.");
+    if (!sb) return setMsg("Password reset is temporarily unavailable. Please try again shortly.");
     const { error } = await sb.auth.updateUser({ password });
     if (error) return setMsg(error.message);
     window.location.href = "/dashboard";

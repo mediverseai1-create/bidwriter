@@ -23,7 +23,7 @@ export default function Settings() {
       <div className="bg-white rounded-xl p-6 mb-6 space-y-2">
         <div><span className="text-ink/60 text-sm">Email</span><div>{email}</div></div>
         <div><span className="text-ink/60 text-sm">Plan</span><div className="capitalize">{plan}</div></div>
-        <div><span className="text-ink/60 text-sm">AI drafts this month</span><div>{used} of {cap}</div>
+        <div><span className="text-ink/60 text-sm">AI actions this month</span><div>{used} of {cap}</div>
           <div className="h-2 bg-ink/10 rounded mt-2"><div className="h-2 bg-teal rounded" style={{ width: `${Math.min(100, (used / cap) * 100)}%` }} /></div></div>
       </div>
       <form onSubmit={change} className="bg-white rounded-xl p-6 space-y-3">

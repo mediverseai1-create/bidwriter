@@ -1,67 +1,66 @@
 import Link from "next/link";
-import { plans } from "@/lib/content";
+import { menus, pages, plans } from "@/lib/content";
 
 const Tag = ({ children }: { children: React.ReactNode }) => (
   <div className="text-sm font-semibold border-b-2 border-teal inline-block pb-2 mb-8">{children}</div>
 );
-const Bar = ({ label, level }: { label: string; level: 1 | 2 | 3 }) => (
-  <div className="flex items-center gap-4 text-sm py-1.5">
-    <span className="w-20">{label}</span>
-    <span className="flex gap-1 flex-1">{[1, 2, 3].map((i) => <i key={i} className={`h-2 flex-1 rounded ${i <= level ? "bg-teal" : "bg-ink/10"}`} />)}</span>
-    <span className="text-xs w-14 text-right font-semibold">{["", "LOW", "MEDIUM", "HIGH"][level]}</span>
+const CTA = () => (
+  <div className="flex flex-wrap gap-4">
+    <Link href="/signup" className="rounded-full bg-teal hover:bg-teal-d text-ink px-8 py-3.5 font-medium transition-colors">Sign up</Link>
+    <Link href="/login" className="rounded-full border border-white/40 hover:bg-white/10 px-8 py-3.5 transition-colors">Sign in</Link>
+  </div>
+);
+const Card = ({ q, a, level, why }: { q: string; a: string; level: string; why: string }) => (
+  <div className="rounded-2xl bg-white text-ink p-6 shadow-2xl">
+    <div className="flex items-center justify-between gap-3"><span className="rounded-full bg-teal/30 px-4 py-1 text-sm font-semibold">{level} confidence</span><span className="text-xs text-ink/50">Illustrative example</span></div>
+    <p className="mt-4 font-semibold">{q}</p><p className="mt-2 text-sm text-ink/75">{a}</p><p className="mt-3 border-t pt-3 text-xs text-ink/60">{why}</p>
   </div>
 );
 
 export default function Home() {
   return (
     <>
-      <section className="bg-ink text-paper overflow-hidden">
-        <div className="mx-auto max-w-[1340px] px-6 lg:px-12 pt-12 pb-0 lg:pt-12 grid lg:grid-cols-[1.05fr_1fr] gap-14 items-center">
+      <section className="bg-ink text-paper">
+        <div className="mx-auto max-w-[1340px] px-6 lg:px-12 py-16 lg:py-24 grid lg:grid-cols-[1.05fr_1fr] gap-14 items-center">
           <div>
-            <Tag>AI RFP Software</Tag>
-            <h1 className="display text-5xl sm:text-7xl lg:text-[78px] leading-[1.05]">Built for the People Behind Every <em className="text-teal">Bid</em></h1>
-            <p className="mt-8 text-lg max-w-xl text-white/75">BidWriter turns your approved answers into first drafts in seconds, so proposal teams spend their time on strategy instead of copy and paste.</p>
-            <div className="mt-10 flex flex-wrap gap-4">
-              <Link href="/signup" className="rounded-full bg-teal hover:bg-teal-d text-ink px-8 py-3.5 font-medium transition-colors">Sign Up Free</Link>
-              <Link href="/login" className="rounded-full border border-white/40 hover:bg-white/10 px-8 py-3.5 transition-colors">Sign In</Link>
-            </div>
+            <Tag>AI-native RFP platform for B2B</Tag>
+            <h1 className="display text-5xl sm:text-6xl lg:text-[72px] leading-[1.05]">Win more revenue from every <em className="text-teal">RFP</em></h1>
+            <p className="mt-8 text-lg max-w-xl text-white/80">BidWriter&apos;s AI analyzes the buyer&apos;s document, drafts each answer from your approved evidence and flags the risk in every claim, so your team submits faster and bids more.</p>
+            <div className="mt-10"><CTA /></div>
           </div>
-          <div className="relative h-[380px] sm:h-[480px] lg:h-[640px] rounded-[28px] lg:rounded-b-none bg-gradient-to-br from-[#2b5a5c] via-[#1f4446] to-[#142629]">
-            <div className="absolute -right-6 bottom-10 left-10 rounded-2xl bg-white text-ink p-6 shadow-2xl">
-              <span className="rounded-full bg-teal/30 px-4 py-1 text-sm font-semibold">High Confidence</span>
-              <p className="mt-4 font-semibold">1.0 &nbsp;Do you encrypt customer data at rest?</p>
-              <p className="mt-2 text-sm text-ink/70">Yes. All stored data is encrypted at rest and access is limited by role.</p>
-            </div>
-            <div className="absolute left-8 top-8 rounded-xl bg-white/10 backdrop-blur px-4 py-3 text-sm">3 sources used</div>
-          </div>
-        </div>
-      </section>
-
-      <section className="bg-ink text-paper border-t border-white/10">
-        <div className="mx-auto max-w-[1340px] px-6 lg:px-12 py-24 grid lg:grid-cols-2 gap-14 items-center">
-          <div>
-            <Tag>Response Intelligence</Tag>
-            <h2 className="display text-4xl sm:text-6xl leading-tight">The Only AI <em>Specifically</em> Built for Winning Proposals</h2>
-            <p className="mt-6 text-lg text-white/75 max-w-xl">Drafts come only from content your team has approved, and each one shows how much you can rely on it.</p>
-            <ul className="list-disc pl-5 mt-6 space-y-2 text-lg"><li>One searchable library of approved answers</li><li>Fits each step of the response process</li><li>Never invents facts it cannot source</li></ul>
-          </div>
-          <div className="rounded-2xl bg-white text-ink p-7 shadow-xl">
-            <span className="rounded-full bg-teal/30 px-4 py-1 text-sm font-semibold">High Confidence</span>
-            <p className="mt-4 font-semibold">1.0 &nbsp;Does the platform integrate with SharePoint?</p>
-            <p className="mt-3 text-sm">Yes, documents can be pulled in from connected sources and cited in each draft.</p>
-            <div className="mt-6 border-t pt-4"><Bar label="Accurate" level={3} /><Bar label="Trusted" level={1} /><Bar label="Complete" level={2} /></div>
+          <div className="rounded-[28px] bg-gradient-to-br from-[#2b5a5c] via-[#1f4446] to-[#142629] p-6 sm:p-10 space-y-5">
+            <Card q="Describe how customer data is protected at rest." a="Customer data is encrypted at rest using AES-256." level="High" why="Why: the Answer Library contains an approved statement that answers this directly." />
+            <Card q="State your guaranteed uptime commitment." a="No approved uptime figure is available. Add your service level before submitting." level="Low" why="Why: the engine will not invent a number the library does not support." />
           </div>
         </div>
       </section>
 
       <section className="bg-paper py-24">
         <div className="mx-auto max-w-[1340px] px-6 lg:px-12">
+          <Tag>The AI engine</Tag>
+          <h2 className="display text-4xl sm:text-5xl max-w-3xl">Analyze, predict, decide, automate</h2>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-12">
+            {[["Analyzes", "Reads the RFP and isolates every question the bidder must answer."], ["Predicts", "Rates how well your evidence supports each draft: high, medium or low."], ["Decides", "Selects the approved content that bears on each question, and says when none does."], ["Automates", "Turns documents into question lists and questions into first drafts."]].map(([t, d]) => (
+              <div key={t} className="bg-white rounded-2xl p-8"><h3 className="display text-3xl">{t}</h3><p className="mt-3 text-lg text-ink/75">{d}</p></div>))}
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-white py-24">
+        <div className="mx-auto max-w-[1340px] px-6 lg:px-12 grid lg:grid-cols-3 gap-10">
+          {[["Revenue", "Pursue more opportunities", "Automated extraction and drafting raise bid capacity without new headcount."], ["Cost", "Cut rework", "Approved answers are reused by the AI instead of rewritten by your experts."], ["Risk", "Submit claims you can defend", "Confidence ratings send reviewers to weakly supported statements first."]].map(([k, t, d]) => (
+            <div key={k} className="border-t-2 border-teal pt-6"><div className="text-sm font-semibold">{k}</div><h3 className="display text-3xl mt-2">{t}</h3><p className="mt-3 text-lg text-ink/75">{d}</p></div>))}
+        </div>
+      </section>
+
+      <section className="bg-paper py-24">
+        <div className="mx-auto max-w-[1340px] px-6 lg:px-12">
           <Tag>Platform</Tag>
-          <h2 className="display text-4xl sm:text-5xl max-w-3xl">Everything a bid team needs in one workspace</h2>
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mt-12">
-            {[["Response Intelligence", "AI drafts grounded in your library.", "/platform/response-intelligence"], ["Answer Library", "Tag, search and reuse approved answers.", "/platform/answer-library"], ["Collaboration", "Assign questions and track review status.", "/platform/collaboration"], ["Integrations", "Connect document stores and export results.", "/platform/integrations"], ["Security", "Per-user data isolation and server-side keys.", "/platform/security"], ["Exports", "Download finished responses as CSV.", "/use-cases/rfp-responses"]].map(([t, d, h]) => (
-              <Link key={t} href={h} className="bg-white rounded-2xl p-8 hover:shadow-lg transition-shadow">
-                <h3 className="display text-3xl">{t}</h3><p className="mt-3 text-lg text-ink/75">{d}</p><span className="mt-5 inline-block text-teal-d font-medium">Learn more →</span>
+          <h2 className="display text-4xl sm:text-5xl max-w-3xl">One system from buyer document to finished response</h2>
+          <div className="grid md:grid-cols-2 gap-6 mt-12">
+            {menus.Platform.map((m) => (
+              <Link key={m.href} href={m.href} className="bg-white rounded-2xl p-8 hover:shadow-lg transition-shadow">
+                <h3 className="display text-3xl">{m.label}</h3><p className="mt-3 text-lg text-ink/75">{pages.find((p) => m.href === `/${p.section}/${p.slug}`)?.blurb}</p>
               </Link>))}
           </div>
         </div>
@@ -69,41 +68,27 @@ export default function Home() {
 
       <section className="bg-white py-24">
         <div className="mx-auto max-w-[1340px] px-6 lg:px-12">
-          <Tag>How it works</Tag>
-          <h2 className="display text-4xl sm:text-5xl max-w-3xl">From kickoff to submission in three steps</h2>
-          <div className="grid md:grid-cols-3 gap-8 mt-12">
-            {[["1", "Import", "Add each question from the bid to a project."], ["2", "Draft", "Generate answers from your library with a confidence note."], ["3", "Review", "Edit, save the best answers back, and export."]].map(([n, t, d]) => (
-              <div key={t}><div className="display text-7xl text-teal">{n}</div><h3 className="display text-3xl mt-2">{t}</h3><p className="mt-3 text-lg text-ink/75">{d}</p></div>))}
+          <Tag>Use cases</Tag>
+          <h2 className="display text-4xl sm:text-5xl max-w-3xl">Every formal evaluation your buyers run</h2>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-12">
+            {menus["Use Cases"].map((m) => <Link key={m.href} href={m.href} className="rounded-2xl bg-ink text-paper p-8 min-h-[160px] flex items-end display text-3xl hover:bg-ink-2 transition-colors">{m.label}</Link>)}
           </div>
         </div>
       </section>
 
       <section className="bg-paper py-24">
         <div className="mx-auto max-w-[1340px] px-6 lg:px-12">
-          <Tag>Use cases</Tag>
-          <h2 className="display text-4xl sm:text-5xl max-w-3xl">One tool for every questionnaire</h2>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-12">
-            {[["RFP Responses", "/use-cases/rfp-responses"], ["Security Questionnaires", "/use-cases/security-questionnaires"], ["DDQs", "/use-cases/ddq"], ["Sales Teams", "/use-cases/sales-teams"]].map(([t, h]) => (
-              <Link key={t} href={h} className="rounded-2xl bg-ink text-paper p-8 min-h-[160px] flex items-end display text-3xl hover:bg-ink-2 transition-colors">{t}</Link>))}
-          </div>
-        </div>
-      </section>
-
-      <section className="bg-white py-24">
-        <div className="mx-auto max-w-[1340px] px-6 lg:px-12">
           <Tag>Pricing</Tag>
-          <h2 className="display text-4xl sm:text-5xl">Start free, upgrade when you win</h2>
+          <h2 className="display text-4xl sm:text-5xl">Scale AI capacity with your pipeline</h2>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-12">
             {plans.map((p) => (
-              <div key={p.name} className="rounded-2xl border border-ink/10 p-7"><h3 className="display text-3xl">{p.name}</h3><div className="text-4xl font-semibold mt-3">{p.price}</div><div className="text-sm text-ink/60">{p.note}</div></div>))}
+              <div key={p.name} className="rounded-2xl bg-white p-7"><h3 className="display text-3xl">{p.name}</h3><div className="text-4xl font-semibold mt-3">{p.price}</div><div className="text-sm text-ink/60">{p.note}</div><p className="mt-3">{p.features[0]}</p><Link href={p.href} className="mt-6 block rounded-full bg-teal text-center py-3 font-medium">Sign up</Link></div>))}
           </div>
-          <Link href="/pricing" className="mt-8 inline-block rounded-full border border-ink px-7 py-3">Compare plans</Link>
         </div>
       </section>
 
-      <section className="bg-ink text-paper py-24 text-center">
-        <h2 className="display text-4xl sm:text-5xl px-6">Ready to write your next bid faster?</h2>
-        <div className="mt-8 flex gap-4 justify-center"><Link href="/signup" className="rounded-full bg-teal text-ink px-8 py-3.5 font-medium">Sign Up Free</Link><Link href="/login" className="rounded-full border border-white/40 px-8 py-3.5">Sign In</Link></div>
+      <section className="bg-ink text-paper py-24">
+        <div className="mx-auto max-w-3xl px-6 text-center flex flex-col items-center gap-8"><h2 className="display text-4xl sm:text-5xl">Make response speed your competitive advantage</h2><CTA /></div>
       </section>
     </>
   );

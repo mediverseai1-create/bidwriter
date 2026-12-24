@@ -14,7 +14,8 @@ export async function POST(req: Request) {
   if (ev.type === "checkout.session.completed" && ev.data.object.payment_status === "paid") {
     const email = ev.data.object.customer_details?.email;
     const plan = planByAmount[ev.data.object.amount_total];
-    if (email && plan) await admin().from("profiles").update({ plan }).eq("email", email);
+    const id = ev.data.object.client_reference_id;
+    if (plan && (id || email)) await admin().from("profiles").update({ plan }).eq(id ? "id" : "email", id || email);
   }
   return new Response("ok");
 }
